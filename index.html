@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小新心情站</title>
+<style>
+:root{
+  --red:#e83838; --red-dark:#c92f2f; --yellow:#ffd93d; --cream:#fffaf0;
+  --ink:#3d3a33; --muted:#8a8578; --card:rgba(255,255,255,.93);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#8fd7ff 0%,#dff5ff 55%,#b7e993 55.5%,#8fcf68 100%);
+  background-attachment:fixed;
+  padding:24px 16px 48px;
+  overflow-x:hidden;
+}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.wrap{max-width:640px;margin:0 auto;position:relative;z-index:1}
+header{text-align:center;margin-bottom:20px}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);border-radius:999px;padding:6px 18px;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+  font-weight:700;color:var(--red);font-size:14px;
+}
+h1{
+  font-size:26px;display:inline-block;background:var(--cream);color:var(--red);
+  padding:8px 26px;border-radius:999px;margin-top:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,.10);border:3px solid #fff;letter-spacing:1px;
+}
+.sub{color:#fff;font-size:13px;margin-top:8px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.card{
+  background:var(--card);border-radius:18px;padding:20px;
+  box-shadow:0 8px 24px rgba(60,40,10,.12);margin-bottom:16px;
+  border:2px solid rgba(255,255,255,.65);
+}
+textarea{
+  width:100%;min-height:150px;border:2px solid #ffe0a3;border-radius:12px;
+  padding:12px;font-size:15px;line-height:1.7;resize:vertical;
+  font-family:inherit;color:var(--ink);background:#fffdf7;
+}
+textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(232,56,56,.12)}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+button{
+  flex:1;border:none;border-radius:12px;padding:12px;font-size:15px;
+  cursor:pointer;font-family:inherit;transition:opacity .2s;
+}
+.btn-main{
+  background:linear-gradient(135deg,var(--red),#ff6b6b);color:#fff;
+  font-weight:700;box-shadow:0 4px 12px rgba(232,56,56,.35);
+}
+.btn-ghost{background:var(--yellow);color:#7a4a00;font-weight:600}
+button:hover{opacity:.9}
+#result{display:none}
+#result.show{display:block}
+.mood-emoji{font-size:42px;text-align:center;margin-bottom:10px}
+.line{padding:12px 14px;border-radius:12px;margin-bottom:10px;font-size:15px;line-height:1.7}
+.sum{background:#fff0f0}
+.adv{background:#fffbe6}
+.tag{font-weight:700;color:var(--red)}
+.adv .tag{color:#d97706}
+.history-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #f1e9d8}
+.history-item:last-child{border-bottom:none}
+.h-main{flex:1}
+.h-time{color:var(--muted);font-size:12px}
+.h-text{font-size:14px;margin-top:4px;line-height:1.6}
+.h-del{background:none;border:none;color:#d9c9a8;font-size:18px;cursor:pointer;flex:0 0 auto}
+.h-del:hover{color:var(--red)}
+.empty{color:var(--muted);text-align:center;font-size:14px;padding:16px 0}
+footer{text-align:center;color:#fff;font-size:12px;margin-top:8px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<svg class="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd7ff"/>
+      <stop offset="1" stop-color="#dff5ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="1030" cy="120" r="70" fill="#ffd93d"/>
+  <circle cx="1030" cy="120" r="95" fill="#ffd93d" opacity="0.25"/>
+  <g fill="#fff" opacity="0.92">
+    <ellipse cx="220" cy="150" rx="90" ry="38"/>
+    <ellipse cx="290" cy="125" rx="60" ry="30"/>
+    <ellipse cx="160" cy="125" rx="55" ry="26"/>
+    <ellipse cx="700" cy="90" rx="80" ry="32"/>
+    <ellipse cx="770" cy="70" rx="55" ry="26"/>
+    <ellipse cx="640" cy="72" rx="48" ry="22"/>
+  </g>
+  <path d="M0 640 Q 300 520 600 640 T 1200 640 V 800 H 0 Z" fill="#a5e07c"/>
+  <path d="M0 700 Q 350 600 750 700 T 1200 690 V 800 H 0 Z" fill="#8fcf68"/>
+  <g>
+    <rect x="150" y="540" width="130" height="100" fill="#ffd93d"/>
+    <rect x="190" y="580" width="50" height="60" fill="#8a5a2b"/>
+    <path d="M130 545 L215 470 L300 545 Z" fill="#e83838"/>
+    <rect x="200" y="472" width="30" height="18" fill="#fff"/>
+  </g>
+  <g transform="translate(960 555)">
+    <rect x="-28" y="45" width="56" height="48" rx="14" fill="#ffd93d"/>
+    <rect x="-28" y="85" width="56" height="38" rx="10" fill="#e83838"/>
+    <rect x="-22" y="118" width="14" height="28" rx="6" fill="#f5a25d"/>
+    <rect x="8" y="118" width="14" height="28" rx="6" fill="#f5a25d"/>
+    <circle cx="0" cy="0" r="44" fill="#ffe3c4"/>
+    <path d="M-38 -8 Q -42 -45 -10 -48 Q 10 -50 30 -45 Q 45 -40 40 -8 Q 30 -22 10 -24 Q -15 -26 -38 -8 Z" fill="#3b2a1a"/>
+    <rect x="-30" y="-22" width="24" height="7" rx="3.5" fill="#3b2a1a" transform="rotate(-8 -18 -18)"/>
+    <rect x="8" y="-22" width="24" height="7" rx="3.5" fill="#3b2a1a" transform="rotate(8 20 -18)"/>
+    <circle cx="-14" cy="-4" r="6" fill="#3b2a1a"/>
+    <circle cx="14" cy="-4" r="6" fill="#3b2a1a"/>
+    <circle cx="-30" cy="8" r="8" fill="#ff8a8a" opacity="0.7"/>
+    <circle cx="30" cy="8" r="8" fill="#ff8a8a" opacity="0.7"/>
+    <path d="M-8 14 Q 0 20 8 14" stroke="#3b2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="badge">☀ 蜡笔小新主题</div>
+    <h1>小新心情站</h1>
+    <p class="sub">写下此刻心情 · 本地分析 · 不消耗 token</p>
+  </header>
+
+  <div class="card">
+    <textarea id="diary" placeholder="今天的小新心情是……把此刻心情写下来吧，哪怕只有一句话。"></textarea>
+    <div class="btn-row">
+      <button class="btn-main" onclick="handleAnalyze()">分析情绪</button>
+      <button class="btn-ghost" onclick="clearDiary()">清空</button>
+    </div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="mood-emoji" id="emoji">😊</div>
+    <div class="line sum"><span class="tag">情绪小结：</span><span id="summary"></span></div>
+    <div class="line adv"><span class="tag">小建议：</span><span id="advice"></span></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:16px;margin-bottom:4px">记录历史</h2>
+    <div id="history"></div>
+  </div>
+
+  <footer>数据仅保存在你的浏览器本地，随时可以清空。</footer>
+</div>
+
+<script>
+const LEXICON = {
+  joy: { words:["开心","高兴","快乐","幸福","兴奋","愉快","满足","爽","美好","喜欢","棒","太好了","治愈"], emoji:"😊", label:"开心而明亮" },
+  sad: { words:["难过","伤心","痛苦","失望","沮丧","悲伤","郁闷","心碎","难受","孤独","想哭","委屈","崩溃"], emoji:"😢", label:"有些低落" },
+  anger:{ words:["生气","愤怒","烦","讨厌","恨","恼火","气死","暴躁","无语","抓狂"], emoji:"😠", label:"带着火气" },
+  anxiety:{ words:["焦虑","紧张","担心","害怕","不安","慌","压力","恐惧","睡不着","纠结","迷茫","无助"], emoji:"😰", label:"有些紧绷" },
+  tired:{ words:["累","疲惫","困","无力","倦","没劲","辛苦","熬夜"], emoji:"😴", label:"有点疲惫" },
+  calm:{ words:["平静","平常","一般","还好","普通","平淡","安稳","放松"], emoji:"😌", label:"平静安稳" }
+};
+
+const NEG = ["不","没","无","别"];
+const BOOST = ["很","太","非常","特别","超级","好","无比","极"];
+
+const SUMMARIES = {
+  joy:   (kw) => kw ? `今天你的心情整体开心而明亮，「${kw}」带来的温暖很明显，这种情绪值得被珍藏。` : `今天你的心情整体开心而明亮，这种情绪值得被珍藏。`,
+  sad:   (kw) => kw ? `今天你有些低落，「${kw}」的感觉可能正压在你心上，辛苦了，允许自己难过一会儿。` : `今天你有些低落，辛苦了，允许自己难过一会儿。`,
+  anger: (kw) => kw ? `今天你带着火气，「${kw}」让你很不好受，生气也是身体在替你说话。` : `今天你带着火气，生气也是身体在替你说话。`,
+  anxiety:(kw) => kw ? `今天你有点紧绷，尤其是提到「${kw}」时，你的不安是真实且值得被看见的。` : `今天你有点紧绷，你的不安是真实且值得被看见的。`,
+  tired: (kw) => kw ? `今天你有些疲惫，「${kw}」消耗了你不少能量，身体已经在提醒你需要休息了。` : `今天你有些疲惫，身体已经在提醒你需要休息了。`,
+  calm:  (kw) => kw ? `今天你的心情平静安稳，「${kw}」里的安稳感很清晰。` : `今天你的心情平静安稳，没有太大波动。`
+};
+
+const ADVICE = {
+  joy:    "把这份开心写进一个小确幸清单，低落时翻出来看看。",
+  sad:    "给自己一个温暖的拥抱，喝杯热水，今晚早点休息，明天会好一点。",
+  anger:  "先深呼吸三次，把烦心事放一放，给情绪一个出口。",
+  anxiety:"把担心的事写在纸上拆成小步骤，只做眼前能做的第一件。",
+  tired:  "今天不需要再努力了，洗个热水澡，好好睡一觉就是最好的事。",
+  calm:   "在平静里蓄电，去做一件让你舒服的小事，比如散步或听首歌。"
+};
+
+function analyze(text) {
+  const scores = {}, picks = {};
+  for (const [key, cat] of Object.entries(LEXICON)) {
+    let score = 0;
+    for (const w of cat.words) {
+      let idx = text.indexOf(w);
+      while (idx !== -1) {
+        const before = text.slice(Math.max(0, idx - 2), idx);
+        if (!NEG.some(n => before.endsWith(n))) {
+          score += 1;
+          if (!picks[key]) picks[key] = w;
+        }
+        idx = text.indexOf(w, idx + w.length);
+      }
+    }
+    scores[key] = score;
+  }
+  for (const b of BOOST) {
+    const i = text.indexOf(b);
+    if (i === -1) continue;
+    const after = text.slice(i + b.length, i + b.length + 4);
+    for (const [key, cat] of Object.entries(LEXICON)) {
+      if (cat.words.some(w => after.includes(w))) scores[key] += 1;
+    }
+  }
+  let best = "calm", bestScore = 0;
+  for (const [key, s] of Object.entries(scores)) {
+    if (s > bestScore) { bestScore = s; best = key; }
+  }
+  return { key: best, kw: picks[best] || null };
+}
+
+function handleAnalyze() {
+  const text = document.getElementById("diary").value.trim();
+  if (!text) { alert("先写点什么再分析哦～"); return; }
+
+  const { key, kw } = analyze(text);
+  const cat = LEXICON[key];
+  const summary = SUMMARIES[key](kw);
+  const advice = ADVICE[key];
+
+  document.getElementById("emoji").textContent = cat.emoji;
+  document.getElementById("summary").textContent = summary;
+  document.getElementById("advice").textContent = advice;
+  document.getElementById("result").classList.add("show");
+
+  const history = JSON.parse(localStorage.getItem("mood_history") || "[]");
+  history.unshift({
+    time: new Date().toLocaleString("zh-CN", { hour12: false }),
+    emoji: cat.emoji, summary, advice
+  });
+  localStorage.setItem("mood_history", JSON.stringify(history.slice(0, 30)));
+  renderHistory();
+}
+
+function clearDiary() {
+  document.getElementById("diary").value = "";
+  document.getElementById("result").classList.remove("show");
+  document.getElementById("diary").focus();
+}
+
+function renderHistory() {
+  const box = document.getElementById("history");
+  const history = JSON.parse(localStorage.getItem("mood_history") || "[]");
+  if (!history.length) {
+    box.innerHTML = '<div class="empty">还没有记录，写下第一条心情吧。</div>';
+    return;
+  }
+  box.innerHTML = history.map((item, i) => `
+    <div class="history-item">
+      <div class="h-main">
+        <div class="h-time">${item.emoji} ${item.time}</div>
+        <div class="h-text">${item.summary}</div>
+      </div>
+      <button class="h-del" title="删除" onclick="delItem(${i})">×</button>
+    </div>`).join("");
+}
+
+function delItem(i) {
+  const history = JSON.parse(localStorage.getItem("mood_history") || "[]");
+  history.splice(i, 1);
+  localStorage.setItem("mood_history", JSON.stringify(history));
+  renderHistory();
+}
+
+renderHistory();
+</script>
+</body>
+</html>
